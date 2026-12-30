@@ -3,77 +3,54 @@
 namespace App\Http\Livewire;
 
 use App\Models\Presence;
-use Illuminate\Support\Carbon;
-use Illuminate\Database\QueryException;
 use Illuminate\Database\Eloquent\Builder;
-use PowerComponents\LivewirePowerGrid\Rules\{Rule, RuleActions};
-use PowerComponents\LivewirePowerGrid\Traits\ActionButton;
-use PowerComponents\LivewirePowerGrid\{Button, Column, Exportable, Footer, Header, PowerGrid, PowerGridComponent, PowerGridEloquent};
+use Illuminate\Support\Carbon;
+use PowerComponents\LivewirePowerGrid\Components\SetUp\Exportable;
+use PowerComponents\LivewirePowerGrid\Facades\Filter;
+use PowerComponents\LivewirePowerGrid\Facades\PowerGrid;
+use PowerComponents\LivewirePowerGrid\Traits\WithExport;
+use PowerComponents\LivewirePowerGrid\{Column, PowerGridComponent, PowerGridFields};
 
 final class PresenceTable extends PowerGridComponent
 {
-    use ActionButton;
+    use WithExport;
 
+    public string $tableName = 'presence-table';
+    public string $primaryKey = 'presences.id';
+    public ?string $primaryKeyAlias = 'id';
     public $attendanceId;
-    //Table sort field
     public string $sortField = 'presences.user_id';
     public string $sortDirection = 'asc';
-    protected $index = 0;
+    protected int $index = 0;
 
-    /*
-    |--------------------------------------------------------------------------
-    |  Features Setup
-    |--------------------------------------------------------------------------
-    | Setup Table's general features
-    |
-    */
     public function setUp(): array
     {
-        $this->showCheckBox();
+        $this->showCheckBox('id');
 
         return [
-            Exportable::make('export')
+            PowerGrid::exportable('export')
                 ->striped()
-                ->type(Exportable::TYPE_XLS, Exportable::TYPE_CSV),
-            Header::make()->showSearchInput()->showToggleColumns(),
-            Footer::make()
+                ->type(Exportable::TYPE_XLS, Exportable::TYPE_CSV)
+                ->stripTags(true),
+            PowerGrid::header()->showSearchInput()->showToggleColumns(),
+            PowerGrid::footer()
                 ->showPerPage()
                 ->showRecordCount(),
         ];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    |  Datasource
-    |--------------------------------------------------------------------------
-    | Provides data to your Table using a Model or Collection
-    |
-    */
-
     /**
-     * PowerGrid datasource.
-     *
      * @return Builder<\App\Models\Presence>
      */
     public function datasource(): Builder
     {
         return Presence::query()
-            ->where('attendance_id', $this->attendanceId)
+            ->where('presences.attendance_id', $this->attendanceId)
             ->join('users', 'presences.user_id', '=', 'users.id')
             ->select('presences.*', 'users.name as user_name');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    |  Relationship Search
-    |--------------------------------------------------------------------------
-    | Configure here relationships to be used by the Search and Table Filters.
-    |
-    */
-
     /**
-     * Relationship search.
-     *
      * @return array<string, array<int, string>>
      */
     public function relationSearch(): array
@@ -81,161 +58,73 @@ final class PresenceTable extends PowerGridComponent
         return [];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    |  Add Column
-    |--------------------------------------------------------------------------
-    | Make Datasource fields available to be used as columns.
-    | You can pass a closure to transform/modify the data.
-    |
-    */
-    public function addColumns(): PowerGridEloquent
+    public function fields(): PowerGridFields
     {
-        return PowerGrid::eloquent()
-            // ->addColumn('id')
-            ->addColumn('no', fn () => ++$this->index)
-            ->addColumn('user_name')
-            ->addColumn("presence_date")
-            ->addColumn("presence_enter_time")
-            ->addColumn("presence_out_time", fn (Presence $model) => $model->presence_out_time ?? '<span class="badge text-bg-danger">Belum Absensi Pulang</span>')
-            ->addColumn("lokasi_masuk", fn (Presence $model) => $model->lokasi_masuk ?? '-')
-            ->addColumn("lokasi_pulang", fn (Presence $model) => $model->lokasi_pulang ?? '-')
-            ->addColumn("catatan_masuk", fn (Presence $model) => $model->catatan_masuk ?? '-')
-            ->addColumn("catatan_pulang", fn (Presence $model) => $model->catatan_pulang ?? '-')
-            ->addColumn("is_permission", fn (Presence $model) => $model->is_permission ?
-                '<span class="badge text-bg-warning">Izin</span>' : '<span class="badge text-bg-success">Hadir</span>')
-            ->addColumn('created_at')
-            ->addColumn('created_at_formatted', fn (Presence $model) => Carbon::parse($model->created_at)->format('d/m/Y H:i:s'));
+        return PowerGrid::fields()
+            ->add('id')
+            ->add('no', fn () => (string) ++$this->index)
+            ->add('user_name', fn (Presence $model) => (string) ($model->user_name ?? '-'))
+            ->add('presence_date', fn (Presence $model) => (string) ($model->presence_date ?? '-'))
+            ->add('presence_enter_time', fn (Presence $model) => (string) ($model->presence_enter_time ?? '-'))
+            ->add('presence_out_time', fn (Presence $model) => $model->presence_out_time ?? '<span class="badge text-bg-danger">Belum Absensi Pulang</span>')
+            ->add('lokasi_masuk', fn (Presence $model) => (string) ($model->lokasi_masuk ?? '-'))
+            ->add('lokasi_pulang', fn (Presence $model) => (string) ($model->lokasi_pulang ?? '-'))
+            ->add('catatan_masuk', fn (Presence $model) => (string) ($model->catatan_masuk ?? '-'))
+            ->add('catatan_pulang', fn (Presence $model) => (string) ($model->catatan_pulang ?? '-'))
+            ->add('is_permission', fn (Presence $model) => $model->is_permission
+                ? '<span class="badge text-bg-warning">Izin</span>'
+                : '<span class="badge text-bg-success">Hadir</span>')
+            ->add('created_at')
+            ->add('created_at_formatted', fn (Presence $model) => $model->created_at ? Carbon::parse($model->created_at)->format('d/m/Y H:i:s') : '-');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    |  Include Columns
-    |--------------------------------------------------------------------------
-    | Include the columns added columns, making them visible on the Table.
-    | Each column can be configured with properties, filters, actions...
-    |
-    */
-
     /**
-     * PowerGrid Columns.
-     *
      * @return array<int, Column>
      */
     public function columns(): array
     {
         return [
-            // Column::make('ID', 'id')
-            //     ->searchable()
-            //     ->sortable(),
-
             Column::make('No.', 'no'),
-            // ->searchable()
-            // ->sortable(),
 
-            Column::make('Nama', 'user_name')
-                ->searchable()
-                ->makeInputText('users.name')
-                ->sortable(),
-
-            Column::make('Tanggal Hadir', 'presence_date')
-                ->makeInputDatePicker()
+            Column::make('Nama', 'user_name', 'users.name')
                 ->searchable()
                 ->sortable(),
 
-            Column::make('Jam Absen Masuk', 'presence_enter_time')
+            Column::make('Tanggal Hadir', 'presence_date', 'presences.presence_date')
                 ->searchable()
-                // ->makeInputRange('presence_enter_time') // terlalu banyak menggunakan bandwidth (ukuran data yang dikirim terlalu besar)
-                ->makeInputText('presence_enter_time')
                 ->sortable(),
 
-            Column::make('Jam Absen Pulang', 'presence_out_time')
+            Column::make('Jam Absen Masuk', 'presence_enter_time', 'presences.presence_enter_time')
                 ->searchable()
-                // ->makeInputRange('presence_out_time') // ini juga
-                ->makeInputText('presence_out_time')
                 ->sortable(),
 
-            Column::make('Lok. Masuk', 'lokasi_masuk')
-                ,
-
-
-            Column::make('Lok. Pulang', 'lokasi_pulang')
-                ,
-
-            Column::make('Ctt Masuk', 'catatan_masuk')
-                ,
-
-
-            Column::make('Ctt Pulang', 'catatan_pulang')
-                ,
-
-
-            Column::make('Status', 'is_permission')
+            Column::make('Jam Absen Pulang', 'presence_out_time', 'presences.presence_out_time')
+                ->searchable()
                 ->sortable(),
 
-            Column::make('Created at', 'created_at')
+            Column::make('Lok. Masuk', 'lokasi_masuk', 'presences.lokasi_masuk'),
+
+            Column::make('Lok. Pulang', 'lokasi_pulang', 'presences.lokasi_pulang'),
+
+            Column::make('Ctt Masuk', 'catatan_masuk', 'presences.catatan_masuk'),
+
+            Column::make('Ctt Pulang', 'catatan_pulang', 'presences.catatan_pulang'),
+
+            Column::make('Status', 'is_permission', 'presences.is_permission')
+                ->sortable(),
+
+            Column::make('Created at', 'created_at', 'presences.created_at')
                 ->hidden(),
-
-            // Column::make('Created at', 'created_at_formatted')
-            //     ->makeInputDatePicker()
-            //     ->searchable()
         ];
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Actions Method
-    |--------------------------------------------------------------------------
-    | Enable the method below only if the Routes below are defined in your app.
-    |
-    */
-
-    /**
-     * PowerGrid Presence Action Buttons.
-     *
-     * @return array<int, Button>
-     */
-
-    /*
-    public function actions(): array
+    public function filters(): array
     {
-       return [
-           Button::make('edit', 'Edit')
-               ->class('bg-indigo-500 cursor-pointer text-white px-3 py-2.5 m-1 rounded text-sm')
-               ->route('presence.edit', ['presence' => 'id']),
-
-           Button::make('destroy', 'Delete')
-               ->class('bg-red-500 cursor-pointer text-white px-3 py-2 m-1 rounded text-sm')
-               ->route('presence.destroy', ['presence' => 'id'])
-               ->method('delete')
+        return [
+            Filter::inputText('user_name', 'users.name'),
+            Filter::datepicker('presence_date', 'presences.presence_date'),
+            Filter::inputText('presence_enter_time', 'presences.presence_enter_time'),
+            Filter::inputText('presence_out_time', 'presences.presence_out_time'),
         ];
     }
-    */
-
-    /*
-    |--------------------------------------------------------------------------
-    | Actions Rules
-    |--------------------------------------------------------------------------
-    | Enable the method below to configure Rules for your Table and Action Buttons.
-    |
-    */
-
-    /**
-     * PowerGrid Presence Action Rules.
-     *
-     * @return array<int, RuleActions>
-     */
-
-    /*
-    public function actionRules(): array
-    {
-       return [
-
-           //Hide button edit for ID 1
-            Rule::button('edit')
-                ->when(fn($presence) => $presence->id === 1)
-                ->hide(),
-        ];
-    }
-    */
 }

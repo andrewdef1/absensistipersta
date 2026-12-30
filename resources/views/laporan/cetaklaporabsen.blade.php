@@ -83,7 +83,11 @@
                 {{-- potongan logic --}}
 
                 {{-- MASUK --}}
-                @if ($absen->presence_enter_time <= ('09:00:59'))
+                @if (!$absen->presence_enter_time)
+                @php
+              $TL=2;
+              @endphp
+                @elseif ($absen->presence_enter_time <= ('09:00:59'))
                 @php
               $TL=0;
               @endphp

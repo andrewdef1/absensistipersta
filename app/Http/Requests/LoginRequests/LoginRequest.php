@@ -35,7 +35,7 @@ class LoginRequest extends FormRequest
     {
         throw new HttpResponseException(response()->json([
             'success'   => false,
-            'erorr' => true,
+            'error' => true,
             'message'   => 'Validation errors',
             'errors'      => $validator->errors()
         ])->setStatusCode(422));

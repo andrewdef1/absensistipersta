@@ -20,13 +20,13 @@ class EmployeeCreateForm extends Component
         $this->positions = Position::all();
         $this->roles = Role::all();
         $this->employees = [
-            ['name' => '', 'email' => '', 'phone' => '', 'password' => '', 'role_id' => User::USER_ROLE_ID, 'position_id' => $this->positions->first()->id]
+            ['name' => '', 'email' => '', 'phone' => '', 'password' => '', 'role_id' => User::USER_ROLE_ID, 'position_id' => $this->positions->first()?->id]
         ];
     }
 
     public function addEmployeeInput(): void
     {
-        $this->employees[] = ['name' => '', 'email' => '', 'phone' => '', 'password' => '', 'role_id' => User::USER_ROLE_ID, 'position_id' => $this->positions->first()->id];
+        $this->employees[] = ['name' => '', 'email' => '', 'phone' => '', 'password' => '', 'role_id' => User::USER_ROLE_ID, 'position_id' => $this->positions->first()?->id];
     }
 
     public function removeEmployeeInput(int $index): void
@@ -60,7 +60,7 @@ class EmployeeCreateForm extends Component
 
         if (count($phoneNumbers) != count($uniquePhoneNumbers)) {
             // layar browser ke paling atas agar user melihat alert error
-            $this->dispatchBrowserEvent('livewire-scroll', ['top' => 0]);
+            $this->dispatch('livewire-scroll', top: 0);
             return session()->flash('failed', 'Pastikan input No. Telp tidak mangandung nilai yang sama.');
         }
 

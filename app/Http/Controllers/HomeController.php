@@ -102,73 +102,84 @@ class HomeController extends Controller
     public function sendEnterPresenceUsingQRCode()
     {
         $code = request('code');
-        $attendance = Attendance::query()->where('code', $code)->first();
-        $checkLocation=geoip()->getLocation($_SERVER['REMOTE_ADDR']);
+        $attendance = Attendance::query()
+            ->forCurrentUser(auth()->user()->position_id)
+            ->where('code', $code)
+            ->first();
 
-        if ($attendance && $attendance->data->is_start && $attendance->data->is_using_qrcode) { // sama (harus) dengan view
-            // fix: user bisa absensi dengan tanggal yang sama, cek apakah user id attendance id dan presence date sudah ada
+        if ($attendance && $attendance->data->is_start && $attendance->data->is_using_qrcode) {
+            $exists = Presence::query()
+                ->where('user_id', auth()->user()->id)
+                ->where('attendance_id', $attendance->id)
+                ->where('presence_date', now()->toDateString())
+                ->exists();
+
+            if ($exists) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda sudah melakukan absensi masuk hari ini.',
+                ], 400);
+            }
+
             Presence::create([
-                "user_id" => auth()->user()->id,
-                "attendance_id" => $attendance->id,
-                "presence_date" => now()->toDateString(),
-                "presence_enter_time" => now()->toTimeString(),
-                "presence_out_time" => null,
-                "lokasi_masuk" => $this->lokasi,
-                "lokasi_pulang" => $this->lokasi
+                'user_id' => auth()->user()->id,
+                'attendance_id' => $attendance->id,
+                'presence_date' => now()->toDateString(),
+                'presence_enter_time' => now()->toTimeString(),
+                'presence_out_time' => null,
+                'lokasi_masuk' => $this->lokasi,
+                'lokasi_pulang' => null,
             ]);
 
             return response()->json([
-                "success" => true,
-                "message" => "Kehadiran atas nama '" . auth()->user()->name . "' berhasil dikirim."
+                'success' => true,
+                'message' => "Kehadiran atas nama '" . auth()->user()->name . "' berhasil dikirim.",
             ]);
         }
 
         return response()->json([
-            "success" => false,
-            "message" => "Terjadi masalah pada saat melakukan absensi."
+            'success' => false,
+            'message' => 'Terjadi masalah pada saat melakukan absensi.',
         ], 400);
-
     }
 
     public function sendOutPresenceUsingQRCode()
     {
         $code = request('code');
-        $attendance = Attendance::query()->where('code', $code)->first();
+        $attendance = Attendance::query()
+            ->forCurrentUser(auth()->user()->position_id)
+            ->where('code', $code)
+            ->first();
 
-
-        if (!$attendance)
+        if (!$attendance || !$attendance->data->is_end || !$attendance->data->is_using_qrcode) {
             return response()->json([
-                "success" => false,
-                "message" => "Terjadi masalah pada saat melakukan absensi."
+                'success' => false,
+                'message' => 'Terjadi masalah pada saat melakukan absensi.',
             ], 400);
-
-        // jika absensi sudah jam pulang (is_end) dan tidak menggunakan qrcode (kebalikan)
-        if (!$attendance->data->is_end && !$attendance->data->is_using_qrcode) // sama (harus) dengan view
-            return false;
+        }
 
         $presence = Presence::query()
             ->where('user_id', auth()->user()->id)
             ->where('attendance_id', $attendance->id)
             ->where('presence_date', now()->toDateString())
-            ->where('presence_out_time', null)
+            ->whereNull('presence_out_time')
             ->first();
 
-        if (!$presence) // hanya untuk sekedar keamanan (kemungkinan)
+        if (!$presence) {
             return response()->json([
-                "success" => false,
-                "message" => "Terjadi masalah pada saat melakukan absensi."
+                'success' => false,
+                'message' => 'Terjadi masalah pada saat melakukan absensi.',
             ], 400);
+        }
 
-        // untuk refresh if statement
-        $this->data['is_not_out_yet'] = false;
-        // $this->data['is_not_enter_today'] = true;
-        $presence->update(['presence_out_time' => now()->toTimeString()]);
-        $presence->update(['lokasi_pulang' => $this->lokasi]);
-
+        $presence->update([
+            'presence_out_time' => now()->toTimeString(),
+            'lokasi_pulang' => $this->lokasi,
+        ]);
 
         return response()->json([
-            "success" => true,
-            "message" => "Atas nama '" . auth()->user()->name . "' berhasil melakukan absensi pulang."
+            'success' => true,
+            'message' => "Atas nama '" . auth()->user()->name . "' berhasil melakukan absensi pulang.",
         ]);
     }
 }

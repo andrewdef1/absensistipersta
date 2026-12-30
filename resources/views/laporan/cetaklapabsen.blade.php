@@ -1,35 +1,56 @@
 @extends('layouts.base')
-<link rel="shortcut icon" href="{{ URL::asset('/img/logostiper.ico') }}" />
-<link rel="icon" href="{{ URL::asset('/img/logostiper.ico') }}" type="image/x-icon"/>
-    @if(session('status'))
-    <div class="alert alert-success alert-dismissible">
-      <a href="#" class="close" data-dismiss="alert" aria-label="close">&times;</a>
-      {{session('status')}}
-    </div>
-    @endif
-    {{-- <div class="row" style="margin: auto;">
-        </div> --}}
-    <div class="row pt-3 pl-3 pr-3">
-      <div class="card" style="width: 100%">
-        <div class="card-header">
-          <h4 class="inline-block pt-2">CETAK LAPORAN ABSEN</h4>
 
+@section('base')
+<div class="container py-4">
+    @if (session('status'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('status') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0 pt-1">CETAK LAPORAN ABSEN</h4>
         </div>
         <div class="card-body">
-
-                <label for="tglawal">Tanggal Awal</label>
-                <input required  class="form-control" placeholder="Tanggal Awal" type="date" name="tglawal" id="tglawal" />
-            <br>
-
-            <label for="tglakhir">Tanggal Akhir</label>
-            <input required  class="form-control" placeholder="Tanggal Akhir" type="date" name="tglakhir" id="tglakhir" />
-
-          <br>
-            <div class="input-group mb-3">
-                <a href="#" onclick="this.href='/laporanabsen/laporan/cetak/'+document.getElementById('tglawal').value +
-                '/' + document.getElementById('tglakhir').value" target="_blank" class="btn btn-primary col-md-12">Cetak Laporan Pertanggal <i class="fa fa-print" aria-hidden="true"></i></a>
+            <div class="mb-3">
+                <label for="tglawal" class="form-label">Tanggal Awal</label>
+                <input required class="form-control" type="date" name="tglawal" id="tglawal" />
             </div>
-        </div>
-      </div>
-    </div>
 
+            <div class="mb-3">
+                <label for="tglakhir" class="form-label">Tanggal Akhir</label>
+                <input required class="form-control" type="date" name="tglakhir" id="tglakhir" />
+            </div>
+
+            <a href="#" id="cetak-laporan-btn" target="_blank" class="btn btn-primary w-100">
+                Cetak Laporan Pertanggal
+            </a>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('script')
+<script>
+    document.getElementById('cetak-laporan-btn').addEventListener('click', function (e) {
+        const tglawal = document.getElementById('tglawal').value;
+        const tglakhir = document.getElementById('tglakhir').value;
+
+        if (!tglawal || !tglakhir) {
+            e.preventDefault();
+            alert('Pilih tanggal awal dan tanggal akhir terlebih dahulu.');
+            return;
+        }
+
+        if (tglakhir < tglawal) {
+            e.preventDefault();
+            alert('Tanggal akhir harus sama atau setelah tanggal awal.');
+            return;
+        }
+
+        this.href = '/laporanabsen/laporan/cetak/' + encodeURIComponent(tglawal) + '/' + encodeURIComponent(tglakhir);
+    });
+</script>
+@endpush

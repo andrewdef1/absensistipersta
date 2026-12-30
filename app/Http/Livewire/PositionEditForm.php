@@ -28,7 +28,11 @@ class PositionEditForm extends Component
 
         $affected = 0;
         foreach ($positions as $position) {
-            $affected += Position::find($position['id'])->update(['name' => $position['name']]);
+            $model = Position::find($position['id']);
+            if (!$model) {
+                continue;
+            }
+            $affected += $model->update(['name' => $position['name']]);
         }
 
         $message = $affected === 0 ?
