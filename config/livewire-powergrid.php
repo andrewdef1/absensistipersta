@@ -1,105 +1,70 @@
 <?php
 
+use PowerComponents\LivewirePowerGrid\Components\Exports\OpenSpout\v4\{ExportToCsv, ExportToXLS};
+use PowerComponents\LivewirePowerGrid\FilterAttributes\{Boolean, InputText, Number, Select};
+use PowerComponents\LivewirePowerGrid\Themes\Bootstrap5;
+
 return [
 
-    /*
-    |--------------------------------------------------------------------------
-    | Theme
-    |--------------------------------------------------------------------------
-    |
-    | PowerGrid supports Tailwind and Bootstrap 5 themes.
-    | Configure here the theme of your choice.
-    */
+    'theme' => Bootstrap5::class,
 
-    // 'theme' => \PowerComponents\LivewirePowerGrid\Themes\Tailwind::class,
-    'theme' => \PowerComponents\LivewirePowerGrid\Themes\Bootstrap5::class,
+    'cache_ttl' => null,
 
-    /*
-    |--------------------------------------------------------------------------
-    | Plugins
-    |--------------------------------------------------------------------------
-    |
-    | Plugins used: bootstrap-select when bootstrap, flatpicker.js to datepicker.
-    |
-    */
+    'icon_resources' => [
+        'paths' => [],
+        'allowed' => [],
+        'attributes' => ['class' => 'w-5 text-red-600'],
+    ],
 
     'plugins' => [
-        /*
-         * https://github.com/snapappointments/bootstrap-select
-         */
-        'bootstrap-select' => [
-            'js'  => 'https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta2/dist/js/bootstrap-select.min.js',
-            'css' => 'https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta2/dist/css/bootstrap-select.min.css',
-            // 'js'  => '/bootstrap-select/boostrap-select.min.js',
-            // 'css' => '/bootstrap-select/bootstrap-select.min.css',
-        ],
-        /*
-         * https://flatpickr.js.org
-         */
         'flatpickr' => [
-            'js'      => 'https://cdn.jsdelivr.net/npm/flatpickr',
-            'css'     => 'https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css',
             'locales' => [
                 'id_ID' => [
-                    'locale'     => 'id_ID',
+                    'locale' => 'id_ID',
                     'dateFormat' => 'd/m/Y H:i',
                     'enableTime' => true,
-                    'time_24hr'  => true,
+                    'time_24hr' => true,
+                ],
+            ],
+        ],
+
+        'select' => [
+            'default' => 'tom',
+            'tom' => [
+                'plugins' => [
+                    'clear_button' => [
+                        'title' => 'Remove all selected options',
+                    ],
+                ],
+            ],
+            'slim' => [
+                'settings' => [
+                    'alwaysOpen' => false,
                 ],
             ],
         ],
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Filters
-    |--------------------------------------------------------------------------
-    |
-    | PowerGrid supports inline and outside filters.
-    | 'inline': Filters data inside the table.
-    | 'outside': Filters data outside the table.
-    | 'null'
-    |
-    */
-
     'filter' => 'inline',
 
-    /*
-    |--------------------------------------------------------------------------
-    | Cache
-    |--------------------------------------------------------------------------
-    |
-    | Cache is enabled by default to improve search performance when using collections.
-    | When enabled, data is reloaded whenever the page is refreshed or a field is updated.
-    |
-    */
+    'filter_attributes' => [
+        'input_text' => InputText::class,
+        'boolean' => Boolean::class,
+        'number' => Number::class,
+        'select' => Select::class,
+    ],
 
-    'cached_data' => true,
+    'persist_driver' => 'cookies',
 
-    /*
-    |--------------------------------------------------------------------------
-    | AlpineJS CDN
-    |--------------------------------------------------------------------------
-    |
-    | Define here the CDN source for imported AlpineJS
-    |
-    */
+    'exportable' => [
+        'default' => 'openspout_v4',
+        'openspout_v4' => [
+            'xlsx' => ExportToXLS::class,
+            'csv' => ExportToCsv::class,
+        ],
+    ],
 
-    // 'alpinejs_cdn' => 'https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js',
-    'alpinejs_cdn' => '/alpinejs/alpinejs3.10.2.min.js',
-
-    /*
-    |--------------------------------------------------------------------------
-    | New Release Notification
-    |--------------------------------------------------------------------------
-    |
-    | PowerGrid can verify if a new release is available when you create a new PowerGrid Table.
-    |
-    | This feature depends on composer/composer.
-    | To install, run: `composer require composer/composer --dev`
-    |
-    */
-
-    'check_version' => false,
-
+    'auto_discover_models_paths' => [
+        app_path('Models'),
+    ],
 ];

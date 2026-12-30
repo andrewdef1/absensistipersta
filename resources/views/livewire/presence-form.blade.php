@@ -92,10 +92,14 @@ if(navigator.geolocation) {
 }
 
 function successCallback(position){
-    document.addEventListener('livewire:load',function ()
-        {
-            @this.lokasi = position.coords.latitude + "," + position.coords.longitude;
-        });
+    const coords = position.coords.latitude + "," + position.coords.longitude;
+    if (window.Livewire) {
+        @this.set('lokasi', coords);
+    } else {
+        document.addEventListener('livewire:init', function () {
+            @this.set('lokasi', coords);
+        }, { once: true });
+    }
     //lokasi.value = position.coords.latitude + "," + position.coords.longitude;
     var map = L.map('map').setView([position.coords.latitude, position.coords.longitude], 17);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {

@@ -53,14 +53,16 @@ textarea::-o-input-placeholder {
         var monthOfYear = monthsOfYear[now.getMonth()];
         var year = now.getFullYear();
         var dateNumber  = now.getDate();
-        var hours = now.getHours() > 12 ? now.getHours() - 12 : now.getHours();
+        var hours = now.getHours() % 12 || 12;
         var meridiem = now.getHours() >= 12 ? 'PM' : 'AM';
         var minutes = now.getMinutes().toString().padStart(2, '0');
         var seconds = now.getSeconds().toString().padStart(2, '0');
         var timeString =  hours + ':' + minutes + ':' + seconds + ' ' + meridiem;
         var dateString =  dayOfWeek + ', ' + dateNumber  + ' ' + monthOfYear + ' ' + year;
-        document.getElementById('clock').innerHTML = timeString;
-        document.getElementById('dateclock').innerHTML = dateString;
+        var clockEl = document.getElementById('clock');
+        var dateEl = document.getElementById('dateclock');
+        if (clockEl) clockEl.innerHTML = timeString;
+        if (dateEl) dateEl.innerHTML = dateString;
     }
 
     setInterval(updateTime, 1000);

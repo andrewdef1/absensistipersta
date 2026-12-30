@@ -18,15 +18,16 @@ class EnsureUserHasRole
     public function handle($request, Closure $next, ...$roles)
     {
         $userRole = Role::find(auth()->user()->role_id);
-        foreach ($roles as $role) {
-            // if ($role === "superadmin" && auth()->user()->isSuperadmin()) return $next($request);
-            if ($userRole->name === $role) {
-                return $next($request);
-            }
+
+        if (!$userRole) {
+            return redirect()->route('auth.login')->with('failed', 'Role pengguna tidak valid.');
         }
 
-        // return abort(403);
-        $route  = $userRole->name === 'user' ? 'home.index' : 'dashboard.index';
+        if (in_array($userRole->name, $roles, true)) {
+            return $next($request);
+        }
+
+        $route = $userRole->name === 'user' ? 'home.index' : 'dashboard.index';
         return redirect()->route($route)->with('failed', 'Kamu tidak memilik izin untuk mengakses halaman tersebut.');
     }
 }

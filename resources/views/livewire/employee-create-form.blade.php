@@ -6,18 +6,18 @@
             <div class="w-100">
                 <div class="mb-3">
                     <x-form-label id="name{{ $i }}" label='Nama Karyawaan {{ $i + 1 }}' />
-                    <x-form-input id="name{{ $i }}" name="name{{ $i }}" wire:model.defer="employees.{{ $i }}.name" />
+                    <x-form-input id="name{{ $i }}" name="name{{ $i }}" wire:model="employees.{{ $i }}.name" />
                     <x-form-error key="employees.{{ $i }}.name" />
                 </div>
                 <div class="mb-3">
                     <x-form-label id="email{{ $i }}" label='Email Karyawaan {{ $i + 1 }}' />
                     <x-form-input id="email{{ $i }}" name="email{{ $i }}" type="email"
-                        wire:model.defer="employees.{{ $i }}.email" placeholder="Email aktif" />
+                        wire:model="employees.{{ $i }}.email" placeholder="Email aktif" />
                     <x-form-error key="employees.{{ $i }}.email" />
                 </div>
                 <div class="mb-3">
                     <x-form-label id="phone{{ $i }}" label='No. Telp {{ $i + 1 }}' />
-                    <x-form-input id="phone{{ $i }}" name="phone{{ $i }}" wire:model.defer="employees.{{ $i }}.phone"
+                    <x-form-input id="phone{{ $i }}" name="phone{{ $i }}" wire:model="employees.{{ $i }}.phone"
                         placeholder="Format: 08**" />
                     <x-form-error key="employees.{{ $i }}.phone" />
                 </div>
@@ -25,13 +25,13 @@
                     <x-form-label id="password{{ $i }}"
                         label='Password Karyawaan {{ $i + 1 }} (default: "123" jika tidak diisi)' required="false" />
                     <x-form-input id="password{{ $i }}" name="password{{ $i }}"
-                        wire:model.defer="employees.{{ $i }}.password" required="false" />
+                        wire:model="employees.{{ $i }}.password" required="false" />
                     <x-form-error key=" employees.{{ $i }}.password" />
                 </div>
                 <div class="mb-3">
                     <x-form-label id="position_id{{ $i }}" label='Jabatan / Posisi Karyawaan {{ $i + 1 }}' />
                     <select class="form-select" aria-label="Default select example" name="position_id"
-                        wire:model.defer="employees.{{ $i }}.position_id">
+                        wire:model="employees.{{ $i }}.position_id">
                         <option selected disabled>-- Pilih Posisi --</option>
                         @foreach ($positions as $position)
                         <option value="{{ $position->id }}">{{ ucfirst($position->name) }}</option>
@@ -42,7 +42,7 @@
                 <div class="mb-3">
                     <x-form-label id="role_id{{ $i }}" label='Role {{ $i + 1 }}' />
                     <select class="form-select" aria-label="Default select example" name="role_id"
-                        wire:model.defer="employees.{{ $i }}.role_id">
+                        wire:model="employees.{{ $i }}.role_id">
                         <option selected disabled>-- Pilih Role --</option>
                         @foreach ($roles as $role)
                         <option value="{{ $role->id }}">{{ ucfirst($role->name) }}</option>

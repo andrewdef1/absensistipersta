@@ -122,10 +122,11 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                <form action="{{ route('presences.acceptPermission', $attendance->id) }}" method="post">
+                <form action="{{ route('presences.acceptPermission', $attendance->id) }}" method="post"
+                    id="modal-permission-accept-form">
                     @csrf
-                    <input type="hidden" name="user_id" value="{{ $permission->user->id }}">
-                    <input type="hidden" name="permission_date" value="{{ $permission->permission_date }}">
+                    <input type="hidden" name="user_id" id="modal-permission-user-id" value="">
+                    <input type="hidden" name="permission_date" id="modal-permission-date" value="">
                     <button class="btn btn-primary border-0" type="submit">Terima</button>
                 </form>
             </div>

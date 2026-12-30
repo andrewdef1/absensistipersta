@@ -38,19 +38,20 @@ class Attendance extends Model
         return Attribute::make(
             get: function ($value) {
                 $now = now();
-                $now_tgl = date("Y-m-d");
+                $nowDate = $now->toDateString();
                 $startTime = Carbon::parse($this->start_time);
                 $batasStartTime = Carbon::parse($this->batas_start_time);
 
                 $endTime = Carbon::parse($this->end_time);
                 $batasEndTime = Carbon::parse($this->batas_end_time);
 
-                $tanggalAwal = Carbon::parse($this->tanggal_awal);
-                $tanggalAkhir = Carbon::parse($this->tanggal_akhir);
+                $inDateRange = (!$this->tanggal_awal || Carbon::parse($this->tanggal_awal)->toDateString() <= $nowDate)
+                    && (!$this->tanggal_akhir || Carbon::parse($this->tanggal_akhir)->toDateString() >= $nowDate);
 
-                $isHolidayToday = Holiday::query()
-                    ->where('holiday_date', now()->toDateString())
-                    ->get();
+                static $holidayCache = [];
+                $isHolidayToday = app()->runningUnitTests()
+                    ? Holiday::query()->where('holiday_date', $nowDate)->exists()
+                    : ($holidayCache[$nowDate] ??= Holiday::query()->where('holiday_date', $nowDate)->exists());
 
                 return (object) [
                     "start_time" => $this->start_time,
@@ -60,12 +61,12 @@ class Attendance extends Model
                     "tanggal_awal" => $this->tanggal_awal,
                     "tanggal_akhir" => $this->tanggal_akhir,
                     "now" => $now->format("H:i:s"),
-                    "now_tgl" => $now->format("dd-mm-yyyy"),
+                    "now_tgl" => $now->format("d-m-Y"),
                     "is_start" => $startTime <= $now && $batasStartTime >= $now,
                     "is_end" => $endTime <= $now && $batasEndTime >= $now,
-                    "in_date_range" => $tanggalAwal <= $now_tgl && $tanggalAkhir >= $now_tgl,
-                    'is_using_qrcode' => $this->code ? true : false,
-                    'is_holiday_today' => $isHolidayToday->isNotEmpty()
+                    "in_date_range" => $inDateRange,
+                    'is_using_qrcode' => (bool) $this->code,
+                    'is_holiday_today' => $isHolidayToday,
                 ];
             },
         );

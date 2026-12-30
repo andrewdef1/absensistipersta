@@ -120,12 +120,11 @@ class PresenceController extends Controller
     public function presentUser(Request $request, Attendance $attendance)
     {
         $validated = $request->validate([
-            'user_id' => 'required|string|numeric',
-            "presence_date" => "required|date"
+            'user_id' => 'required|uuid|exists:users,id',
+            'presence_date' => 'required|date',
         ]);
 
         $user = User::findOrFail($validated['user_id']);
-        // $checkLocation=geoip()->getLocation($_SERVER['REMOTE_ADDR']);
 
         $presence = Presence::query()
             ->where('attendance_id', $attendance->id)
@@ -134,21 +133,18 @@ class PresenceController extends Controller
             ->first();
 
         // jika data user yang didapatkan dari request user_id, presence_date, sudah absen atau sudah ada ditable presences
-        if ($presence || !$user)
+        if ($presence) {
             return back()->with('failed', 'Request tidak diterima.');
+        }
 
         Presence::create([
-            "attendance_id" => $attendance->id,
-            "user_id" => $user->id,
-            "presence_date" => $validated['presence_date'],
-            "presence_enter_time" => now()->toTimeString(),
-            "presence_out_time" => now()->toTimeString(),
-            "lokasi_masuk" => $request->lokasi,
-            "lokasi_pulang" => $request->lokasi
-            // "latitude_masuk" => $checkLocation->lat,
-            // "longitude_masuk" => $checkLocation->lon,
-            // "latitude_keluar" => $checkLocation->lat,
-            // "longitude_keluar" => $checkLocation->lon
+            'attendance_id' => $attendance->id,
+            'user_id' => $user->id,
+            'presence_date' => $validated['presence_date'],
+            'presence_enter_time' => now()->toTimeString(),
+            'presence_out_time' => now()->toTimeString(),
+            'lokasi_masuk' => $request->lokasi,
+            'lokasi_pulang' => $request->lokasi,
         ]);
 
         return back()
@@ -158,18 +154,21 @@ class PresenceController extends Controller
     public function acceptPermission(Request $request, Attendance $attendance)
     {
         $validated = $request->validate([
-            'user_id' => 'required|string|numeric',
-            "permission_date" => "required|date"
+            'user_id' => 'required|uuid|exists:users,id',
+            'permission_date' => 'required|date',
         ]);
 
         $user = User::findOrFail($validated['user_id']);
-        $checkLocation=geoip()->getLocation($_SERVER['REMOTE_ADDR']);
 
         $permission = Permission::query()
             ->where('attendance_id', $attendance->id)
             ->where('user_id', $user->id)
             ->where('permission_date', $validated['permission_date'])
             ->first();
+
+        if (!$permission) {
+            return back()->with('failed', 'Data izin tidak ditemukan.');
+        }
 
         $presence = Presence::query()
             ->where('attendance_id', $attendance->id)
@@ -178,25 +177,23 @@ class PresenceController extends Controller
             ->first();
 
         // jika data user yang didapatkan dari request user_id, presence_date, sudah absen atau sudah ada ditable presences
-        if ($presence || !$user)
+        if ($presence) {
             return back()->with('failed', 'Request tidak diterima.');
+        }
 
         Presence::create([
-            "attendance_id" => $attendance->id,
-            "user_id" => $user->id,
-            "presence_date" => $validated['permission_date'],
-            "presence_enter_time" => now()->toTimeString(),
-            "presence_out_time" => now()->toTimeString(),
-            "lokasi_masuk" => $request->lokasi,
-            "lokasi_pulang" => $request->lokasi,
-            // "longitude_masuk" => $checkLocation->lon,
-            // "latitude_keluar" => $checkLocation->lat,
-            // "longitude_keluar" => $checkLocation->lon,
-            'is_permission' => true
+            'attendance_id' => $attendance->id,
+            'user_id' => $user->id,
+            'presence_date' => $validated['permission_date'],
+            'presence_enter_time' => now()->toTimeString(),
+            'presence_out_time' => now()->toTimeString(),
+            'lokasi_masuk' => $request->lokasi,
+            'lokasi_pulang' => $request->lokasi,
+            'is_permission' => true,
         ]);
 
         $permission->update([
-            'is_accepted' => 1
+            'is_accepted' => 1,
         ]);
 
         return back()
@@ -234,13 +231,24 @@ class PresenceController extends Controller
         ]);
     }
 
-      public function cetakAbsen($tglawal, $tglakhir) {
+    public function cetakAbsen($tglawal, $tglakhir)
+    {
+        $validator = validator(
+            ['tglawal' => $tglawal, 'tglakhir' => $tglakhir],
+            ['tglawal' => 'required|date', 'tglakhir' => 'required|date|after_or_equal:tglawal']
+        );
 
-        $lapabsen = \App\Models\Presence::select('presences.*', 'attendances.title','users.name')
-        ->leftJoin('attendances', 'presences.attendance_id', '=', 'attendances.id')
-        ->leftJoin('users', 'presences.user_id', '=', 'users.id')
-        ->orderBy('presences.user_id','ASC')
-         ->whereBetween('presences.presence_date',[$tglawal, $tglakhir])->get();
-         return view('laporan.cetaklaporabsen', compact('lapabsen'));
+        if ($validator->fails()) {
+            abort(400, 'Rentang tanggal tidak valid.');
+        }
+
+        $lapabsen = Presence::select('presences.*', 'attendances.title', 'users.name')
+            ->leftJoin('attendances', 'presences.attendance_id', '=', 'attendances.id')
+            ->leftJoin('users', 'presences.user_id', '=', 'users.id')
+            ->orderBy('presences.user_id', 'ASC')
+            ->whereBetween('presences.presence_date', [$tglawal, $tglakhir])
+            ->get();
+
+        return view('laporan.cetaklaporabsen', compact('lapabsen'));
     }
 }

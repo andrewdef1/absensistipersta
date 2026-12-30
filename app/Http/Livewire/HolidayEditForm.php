@@ -36,7 +36,7 @@ class HolidayEditForm extends Component
         ]);
 
         if (!$this->isUniqueOnLocal('holiday_date', $this->holidays)) {
-            $this->dispatchBrowserEvent('livewire-scroll', ['top' => 0]);
+            $this->dispatch('livewire-scroll', top: 0);
             return session()->flash('failed', 'Pastikan tanggal hari libur tidak boleh sama dengan tanggal hari libur yang lain.');
         }
 
@@ -44,9 +44,12 @@ class HolidayEditForm extends Component
         // alasan menggunakan create alih2 mengunakan ::insert adalah karena tidak looping untuk menambahkan created_at dan updated_at
         foreach ($this->holidays as $holiday) {
             $holidayBeforeUpdated = Holiday::find($holiday['id']);
+            if (!$holidayBeforeUpdated) {
+                continue;
+            }
 
             if (!$this->isUniqueOnDatabase($holidayBeforeUpdated, $holiday, 'holiday_date', Holiday::class)) {
-                $this->dispatchBrowserEvent('livewire-scroll', ['top' => 0]);
+                $this->dispatch('livewire-scroll', top: 0);
                 return session()->flash('failed', "Tanggal hari libur {$holiday['id']} sudah terdaftar. Silahkan masukan tanggal hari libur yang berbeda!");
             }
 

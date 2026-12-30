@@ -52,12 +52,12 @@ class EmployeeEditForm extends Component
         ]);
 
         if (!$this->isUniqueOnLocal('phone', $this->employees)) {
-            $this->dispatchBrowserEvent('livewire-scroll', ['top' => 0]);
+            $this->dispatch('livewire-scroll', top: 0);
             return session()->flash('failed', 'Pastikan input No. Telp tidak mangandung nilai yang sama dengan input lainnya.');
         }
 
         if (!$this->isUniqueOnLocal('email', $this->employees)) {
-            $this->dispatchBrowserEvent('livewire-scroll', ['top' => 0]);
+            $this->dispatch('livewire-scroll', top: 0);
             return session()->flash('failed', 'Pastikan input Email tidak mangandung nilai yang sama dengan input lainnya.');
         }
 
@@ -66,14 +66,17 @@ class EmployeeEditForm extends Component
         foreach ($this->employees as $employee) {
             // cek unique validasi
             $employeeBeforeUpdated = User::find($employee['id']);
+            if (!$employeeBeforeUpdated) {
+                continue;
+            }
 
             if (!$this->isUniqueOnDatabase($employeeBeforeUpdated, $employee, 'phone', User::class)) {
-                $this->dispatchBrowserEvent('livewire-scroll', ['top' => 0]);
-                return session()->flash('failed', "No. Telp dari data karyawaan {$employee['id']} sudah terdaftar. Silahkan masukan email yang berbeda!");
+                $this->dispatch('livewire-scroll', top: 0);
+                return session()->flash('failed', "No. Telp dari data karyawaan {$employee['id']} sudah terdaftar. Silahkan masukan No. Telp yang berbeda!");
             }
 
             if (!$this->isUniqueOnDatabase($employeeBeforeUpdated, $employee, 'email', User::class)) {
-                $this->dispatchBrowserEvent('livewire-scroll', ['top' => 0]);
+                $this->dispatch('livewire-scroll', top: 0);
                 return session()->flash('failed', "Email dari data karyawaan {$employee['id']} sudah terdaftar. Silahkan masukan email yang berbeda!");
             }
 

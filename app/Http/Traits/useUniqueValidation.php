@@ -11,7 +11,7 @@ trait useUniqueValidation
      * return true if unique (valid)
      * @return bool
      */
-    protected function isUniqueOnLocal(string $key = '', array $data): bool
+    protected function isUniqueOnLocal(string $key, array $data): bool
     {
         $dataOfKey = array_map(function ($d) use ($key) {
             return trim($d[$key]);

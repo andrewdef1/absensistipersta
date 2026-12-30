@@ -2,22 +2,25 @@ import toast from "./toast.js";
 
 // handle livewire event
 window.addEventListener("showToast", (event) => {
+    const detail = Array.isArray(event.detail) ? event.detail[0] : event.detail;
     let data = {
         title: "Informasi",
-        body: event.detail.message,
+        body: detail.message,
         colorClass: toast.TOAST_DANGER, // default
     };
-    if (event.detail.success) data["colorClass"] = toast.TOAST_SUCCESS;
+    if (detail.success) data["colorClass"] = toast.TOAST_SUCCESS;
     toast.show(data);
 });
 
 window.addEventListener("redirect", (event) => {
-    window.location.assign(event.detail.url);
+    const detail = Array.isArray(event.detail) ? event.detail[0] : event.detail;
+    window.location.assign(detail.url);
 });
 
 window.addEventListener("livewire-scroll", (event) => {
+    const detail = Array.isArray(event.detail) ? event.detail[0] : event.detail;
     window.scrollTo({
-        top: event.detail.top,
+        top: detail.top,
         behavior: "smooth",
     });
 });
